@@ -1,0 +1,68 @@
+openapi: 3.0.3
+info:
+  title: WorkSphere Core API
+  version: 1.0.0
+servers:
+  - url: http://localhost:4000
+paths:
+  /health:
+    get:
+      summary: API health check
+      responses:
+        '200': { description: Healthy }
+  /api/v1/auth/login:
+    post:
+      summary: Login and receive short-lived access token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        '200': { description: Authenticated }
+        '401': { description: Invalid credentials }
+  /api/v1/projects:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: List projects for current organization
+      responses:
+        '200': { description: Project list }
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Create project in current organization
+      responses:
+        '201': { description: Project created }
+  /api/v1/tasks:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: List tasks in current organization
+      responses:
+        '200': { description: Task list }
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Create task
+      responses:
+        '201': { description: Task created }
+  /api/v1/tasks/{id}:
+    patch:
+      security: [{ bearerAuth: [] }]
+      summary: Update task using optimistic version check
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Updated }
+        '409': { description: Stale version conflict }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
